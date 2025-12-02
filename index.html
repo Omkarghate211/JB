@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 Java Codes Viewer & Downloader</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h2 { margin-top: 40px; }
+        pre { background: #f4f4f4; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        textarea { width: 100%; height: 300px; border-radius: 8px; padding: 10px; }
+        .code-box { margin-bottom: 40px; padding: 20px; border: 1px solid #ccc; border-radius: 10px; }
+        .download-btn { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>7 Java Codes – Display, Edit & Download</h1>
+
+    <!-- ===================== OPTION A: SHOW CODE IN PRE BLOCKS ===================== -->
+    <h2>A) Code Display (Read-only)</h2>
+
+    <!-- CODE BLOCK 1 -->
+    <div class="code-box">
+        <h3>Code 1</h3>
+        <pre><code>
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MerkleTree {
+
+    private List<String> transactions;
+    private List<String> merkleTree;
+
+    public MerkleTree(List<String> transactions) {
+        this.transactions = transactions;
+        this.merkleTree = buildMerkleTree(transactions);
+    }
+
+    private String calculateHash(String data) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(data.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+
+            for (byte hashByte : hashBytes) {
+                String hex = Integer.toHexString(0xff & hashByte);
+                if (hex.length() == 1) {
+                    hexString.append('0');
+                }
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private List<String> buildMerkleTree(List<String> transactions) {
+        List<String> merkleTree = new ArrayList<>(transactions);
+        int levelOffset = 0;
+
+        for (int levelSize = transactions.size(); levelSize > 1; levelSize = (levelSize + 1) / 2) {
+            for (int left = 0; left < levelSize; left += 2) {
+                int right = Math.min(left + 1, levelSize - 1);
+                String leftHash = merkleTree.get(levelOffset + left);
+                String rightHash = merkleTree.get(levelOffset + right);
+                String parentHash = calculateHash(leftHash + rightHash);
+                merkleTree.add(parentHash);
+            }
+            levelOffset += levelSize;
+        }
+        return merkleTree;
+    }
+
+    public List<String> getMerkleTree() {
+        return merkleTree;
+    }
+
+    public static void main(String[] args) {
+        List<String> transactions = new ArrayList<>();
+        transactions.add("Transaction 1");
+        transactions.add("Transaction 2");
+        transactions.add("Transaction 3");
+        transactions.add("Transaction 4");
+
+        MerkleTree merkleTree = new MerkleTree(transactions);
+        List<String> tree = merkleTree.getMerkleTree();
+
+        for (String hash : tree) {
+            System.out.println(hash);
+        }
+    }
+}
+        /</code></pre>
+    </div>
+
+    <!-- CODE BLOCK 2 -->
+    <div class="code-box">
+        <h3>Code 2</h3>
+        <pre><code>
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Date;
+
+public class Block {
+    private int index;
+    private long timestamp;
+    private String previousHash;
+    private String hash;
+    private String data;
+    private int nonce;
+
+    public Block(int index, String previousHash, String data) {
+        this.index = index;
+        this.timestamp = new Date().getTime();
+        this.previousHash = previousHash;
+        this.data = data;
+        this.nonce = 0;
+        this.hash = calculateHash();
+    }
+
+    public String calculateHash() {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String input = index + timestamp + previousHash + data + nonce;
+            byte[] hashBytes = digest.digest(input.getBytes());
+            StringBuilder hexString = new StringBuilder();
+
+            for (byte hashByte : hashBytes) {
+                String hex = Integer.toHexString(0xff & hashByte);
+                if (hex.length() == 1) {
+                    hexString.append('0');
+                }
+                hexString.append(hex);
+            }
+
+            return hexString.toString();
+        } 
+        catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    public void mineBlock(int difficulty) {
+        String target = new String(new char[difficulty]).replace('\0', '0');
+        while (!hash.substring(0, difficulty).equals(target)) {
+            nonce++;
+            hash = calculateHash();
+        }
+        System.out.println("Block mined: " + hash);
+    }
+
+    public int getIndex() {
+        return index;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public String getPreviousHash() {
+        return previousHash;
+    }
+
+    public String getHash() {
+        return hash;
+    }
+
+    public String getData() {
+        return data;
+    }
+
+    public static void main(String args[]) {
+        Block b = new Block(1, "3a42c503953909637178dd8c99b3b85dddc362415585afc1190fbdcfe8349102", "hai");
+        b.calculateHash();
+        b.mineBlock(1);
+        b.getIndex();
+        b.getTimestamp();
+        b.getPreviousHash();
+        b.getHash();
+        b.getData();
+    }
+}
+
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 3 -->
+    <div class="code-box">
+        <h3>Code 3</h3>
+        <pre><code>
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+// --------------------- BLOCK CLASS ----------------------
+class Block {
+
+    private int index;
+    private long timestamp;
+    private String previousHash;
+    private String hash;
+    private String data;
+    private int nonce;
+
+    public Block(int index, String previousHash, String data) {
+        this.index = index;
+        this.timestamp = new Date().getTime();
+        this.previousHash = previousHash;
+        this.data = data;
+        this.nonce = 0;
+        this.hash = calculateHash();
+    }
+
+    public String calculateHash() {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String input = index + timestamp + previousHash + data + nonce;
+            byte[] hashBytes = digest.digest(input.getBytes());
+            StringBuilder hexString = new StringBuilder();
+
+            for (byte hashByte : hashBytes) {
+                String hex = Integer.toHexString(0xff & hashByte);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public void mineBlock(int difficulty) {
+        String target = new String(new char[difficulty]).replace('\0', '0');
+        while (!hash.substring(0, difficulty).equals(target)) {
+            nonce++;
+            hash = calculateHash();
+        }
+        System.out.println("Block mined: " + hash);
+    }
+
+    public int getIndex() { return index; }
+    public long getTimestamp() { return timestamp; }
+    public String getPreviousHash() { return previousHash; }
+    public String getHash() { return hash; }
+    public String getData() { return data; }
+}
+
+
+// --------------------- BLOCKCHAIN CLASS ----------------------
+class Blockchain {
+
+    private List<Block> chain;
+    private int difficulty;
+
+    public Blockchain(int difficulty) {
+        this.chain = new ArrayList<>();
+        this.difficulty = difficulty;
+        createGenesisBlock();
+    }
+
+    private void createGenesisBlock() {
+        Block genesisBlock = new Block(0, "0", "Genesis Block");
+        genesisBlock.mineBlock(difficulty);
+        chain.add(genesisBlock);
+    }
+
+    public Block getLatestBlock() {
+        return chain.get(chain.size() - 1);
+    }
+
+    public void addBlock(Block newBlock) {
+        newBlock.mineBlock(difficulty);
+        chain.add(newBlock);
+    }
+
+    public boolean isChainValid() {
+        for (int i = 1; i < chain.size(); i++) {
+
+            Block currentBlock = chain.get(i);
+            Block previousBlock = chain.get(i - 1);
+
+            if (!currentBlock.getHash().equals(currentBlock.calculateHash())) {
+                System.out.println("Invalid hash for Block " + currentBlock.getIndex());
+                return false;
+            }
+
+            if (!previousBlock.getHash().equals(currentBlock.getPreviousHash())) {
+                System.out.println("Invalid previous hash for Block " + currentBlock.getIndex());
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+
+// --------------------- MAIN CLASS ----------------------
+public class Main {
+    public static void main(String[] args) {
+
+        Blockchain blockchain = new Blockchain(4);
+
+        Block block1 = new Block(1, blockchain.getLatestBlock().getHash(), "Data 1");
+        blockchain.addBlock(block1);
+
+        Block block2 = new Block(2, blockchain.getLatestBlock().getHash(), "Data 2");
+        blockchain.addBlock(block2);
+
+        Block block3 = new Block(3, blockchain.getLatestBlock().getHash(), "Data 3");
+        blockchain.addBlock(block3);
+
+        System.out.println("Blockchain is valid: " + blockchain.isChainValid());
+    }
+}
+
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 4 -->
+    <div class="code-box">
+        <h3>Code 4</h3>
+        <pre><code>/* PLACE CODE 4 HERE */</code></pre>
+    </div>
+
+    <!-- CODE BLOCK 5 -->
+    <div class="code-box">
+        <h3>Code 5</h3>
+        <pre><code>
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
+
+class Transaction {
+    private String from;
+    private String to;
+    private double amount;
+
+    public Transaction(String from, String to, double amount) {
+        this.from = from;
+        this.to = to;
+        this.amount = amount;
+    }
+
+    @Override
+    public String toString() {
+        return from + "->" + to + ":" + amount;
+    }
+}
+
+class Block {
+    private int index;
+    private long timestamp;
+    private String previousHash;
+    private String hash;
+    private int nonce;
+    private List<Transaction> transactions;
+
+    public Block(int index, long timestamp, String previousHash, List<Transaction> transactions) {
+        this.index = index;
+        this.timestamp = timestamp;
+        this.previousHash = previousHash;
+        this.transactions = transactions;
+        this.nonce = 0;
+        this.hash = calculateHash();
+    }
+
+    public String calculateHash() {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String data = index + timestamp + previousHash + nonce + transactions.toString();
+            byte[] hashBytes = digest.digest(data.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+            for (byte hashByte : hashBytes) {
+                String hex = Integer.toHexString(0xff & hashByte);
+                if (hex.length() == 1)
+                    hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public void mineBlock(int difficulty) {
+        String target = new String(new char[difficulty]).replace('\0', '0');
+        while (!hash.substring(0, difficulty).equals(target)) {
+            nonce++;
+            hash = calculateHash();
+        }
+        System.out.println("Block mined: " + hash);
+    }
+
+    public String getHash() {
+        return hash;
+    }
+
+    public String getPreviousHash() {
+        return previousHash;
+    }
+}
+
+class Blockchain {
+    private List<Block> chain;
+    private int difficulty;
+
+    public Blockchain(int difficulty) {
+        this.chain = new ArrayList<>();
+        this.difficulty = difficulty;
+        createGenesisBlock();
+    }
+
+    private void createGenesisBlock() {
+        List<Transaction> transactions = new ArrayList<>();
+        transactions.add(new Transaction("Genesis", "Alice", 100));
+        Block genesisBlock = new Block(0, System.currentTimeMillis(), "0", transactions);
+        genesisBlock.mineBlock(difficulty);
+        chain.add(genesisBlock);
+    }
+
+    public void addBlock(Block block) {
+        block.mineBlock(difficulty);
+        chain.add(block);
+    }
+
+    public boolean isChainValid() {
+        for (int i = 1; i < chain.size(); i++) {
+            Block currentBlock = chain.get(i);
+            Block previousBlock = chain.get(i - 1);
+
+            if (!currentBlock.getHash().equals(currentBlock.calculateHash()))
+                return false;
+
+            if (!currentBlock.getPreviousHash().equals(previousBlock.getHash()))
+                return false;
+        }
+        return true;
+    }
+
+    public Block getLastBlock() {
+        return chain.get(chain.size() - 1);
+    }
+}
+
+// Rename main class to Main for online compiler
+public class Main {
+    public static void main(String[] args) {
+        Blockchain blockchain = new Blockchain(4);
+
+        List<Transaction> transactions1 = new ArrayList<>();
+        transactions1.add(new Transaction("Alice", "Bob", 10.0));
+        transactions1.add(new Transaction("Charlie", "Alice", 5.0));
+        Block block1 = new Block(1, System.currentTimeMillis(), blockchain.getLastBlock().getHash(), transactions1);
+        blockchain.addBlock(block1);
+
+        List<Transaction> transactions2 = new ArrayList<>();
+        transactions2.add(new Transaction("Bob", "Charlie", 3.0));
+        transactions2.add(new Transaction("Alice", "Bob", 2.0));
+        Block block2 = new Block(2, System.currentTimeMillis(), blockchain.getLastBlock().getHash(), transactions2);
+        blockchain.addBlock(block2);
+
+        System.out.println("Is blockchain valid? " + blockchain.isChainValid());
+    }
+}
+
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 6 -->
+    <div class="code-box">
+        <h3>Code 6</h3>
+        <pre><code>
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
+
+// Transaction class
+class Transaction {
+    private String from;
+    private String to;
+    private double amount;
+
+    public Transaction(String from, String to, double amount) {
+        this.from = from;
+        this.to = to;
+        this.amount = amount;
+    }
+
+    @Override
+    public String toString() {
+        return from + "->" + to + ":" + amount;
+    }
+}
+
+// Block class
+class Block {
+    private int index;
+    private long timestamp;
+    private String previousHash;
+    private String hash;
+    private int nonce;
+    private List<Transaction> transactions;
+
+    public Block(int index, long timestamp, String previousHash, List<Transaction> transactions) {
+        this.index = index;
+        this.timestamp = timestamp;
+        this.previousHash = previousHash;
+        this.transactions = transactions;
+        this.nonce = 0;
+        this.hash = calculateHash();
+    }
+
+    public String calculateHash() {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String data = index + timestamp + previousHash + nonce + transactions.toString();
+            byte[] hashBytes = digest.digest(data.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+            for (byte hashByte : hashBytes) {
+                String hex = Integer.toHexString(0xff & hashByte);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public void mineBlock(int difficulty) {
+        String target = new String(new char[difficulty]).replace('\0', '0');
+        while (!hash.substring(0, difficulty).equals(target)) {
+            nonce++;
+            hash = calculateHash();
+        }
+        System.out.println("Block mined: " + hash);
+    }
+
+    public String getHash() {
+        return hash;
+    }
+
+    public String getPreviousHash() {
+        return previousHash;
+    }
+}
+
+// Blockchain class
+class Blockchain {
+    private List<Block> chain;
+    private int difficulty;
+
+    public Blockchain(int difficulty) {
+        this.chain = new ArrayList<>();
+        this.difficulty = difficulty;
+        createGenesisBlock();
+    }
+
+    private void createGenesisBlock() {
+        List<Transaction> transactions = new ArrayList<>();
+        transactions.add(new Transaction("Genesis", "Alice", 100));
+        Block genesisBlock = new Block(0, System.currentTimeMillis(), "0", transactions);
+        genesisBlock.mineBlock(difficulty);
+        chain.add(genesisBlock);
+    }
+
+    public void addBlock(Block block) {
+        block.mineBlock(difficulty);
+        chain.add(block);
+    }
+
+    public Block getLastBlock() {
+        return chain.get(chain.size() - 1);
+    }
+
+    public boolean isChainValid() {
+        for (int i = 1; i < chain.size(); i++) {
+            Block currentBlock = chain.get(i);
+            Block previousBlock = chain.get(i - 1);
+
+            if (!currentBlock.getHash().equals(currentBlock.calculateHash())) return false;
+            if (!currentBlock.getPreviousHash().equals(previousBlock.getHash())) return false;
+        }
+        return true;
+    }
+}
+
+// Node class simulating a peer in the network
+class Node {
+    private String name;
+    private Blockchain blockchain;
+    private List<Transaction> pendingTransactions;
+
+    public Node(String name, Blockchain blockchain) {
+        this.name = name;
+        this.blockchain = blockchain;
+        this.pendingTransactions = new ArrayList<>();
+    }
+
+    public void createTransaction(Transaction tx) {
+        pendingTransactions.add(tx);
+        System.out.println(name + " created transaction: " + tx);
+    }
+
+    public void minePendingTransactions() {
+        if (pendingTransactions.isEmpty()) {
+            System.out.println(name + " has no transactions to mine.");
+            return;
+        }
+
+        Block newBlock = new Block(
+                blockchain.getLastBlock().getHash().length(), // index
+                System.currentTimeMillis(),
+                blockchain.getLastBlock().getHash(),
+                new ArrayList<>(pendingTransactions)
+        );
+
+        blockchain.addBlock(newBlock);
+        pendingTransactions.clear();
+        System.out.println(name + " mined a new block!");
+    }
+
+    public Blockchain getBlockchain() {
+        return blockchain;
+    }
+}
+
+// Main class to simulate the P2P network
+public class Main {
+    public static void main(String[] args) {
+        Blockchain blockchain = new Blockchain(3); // smaller difficulty for fast mining
+
+        // Create nodes
+        Node node1 = new Node("Node1", blockchain);
+        Node node2 = new Node("Node2", blockchain);
+        Node node3 = new Node("Node3", blockchain);
+
+        // Nodes create transactions
+        node1.createTransaction(new Transaction("Alice", "Bob", 10));
+        node2.createTransaction(new Transaction("Bob", "Charlie", 5));
+        node3.createTransaction(new Transaction("Charlie", "Alice", 7));
+
+        // Nodes mine their pending transactions
+        node1.minePendingTransactions();
+        node2.minePendingTransactions();
+        node3.minePendingTransactions();
+
+        // Validate the blockchain
+        System.out.println("Is blockchain valid? " + blockchain.isChainValid());
+    }
+}
+
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 7 -->
+    <div class="code-box">
+        <h3>Code 7</h3>
+        <pre><code>
+import java.security.*;
+import java.security.spec.ECGenParameterSpec;
+
+public class CryptoWallet {
+    private PrivateKey privateKey;
+    private PublicKey publicKey;
+
+    public CryptoWallet() {
+        generateKeyPair();
+    }
+
+    public void generateKeyPair() {
+        try {
+            KeyPairGenerator keyGen = KeyPairGenerator.getInstance("EC");
+            SecureRandom random = SecureRandom.getInstanceStrong();
+            ECGenParameterSpec ecSpec = new ECGenParameterSpec("secp256r1"); 
+            keyGen.initialize(ecSpec, random);
+
+            KeyPair keyPair = keyGen.generateKeyPair();
+            privateKey = keyPair.getPrivate();
+            publicKey = keyPair.getPublic();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    public static void main(String[] args) {
+        CryptoWallet wallet = new CryptoWallet();
+        System.out.println("Private Key: " + wallet.privateKey);
+        System.out.println("Public Key: " + wallet.publicKey);
+    }
+}
+
+        </code></pre>
+    </div>
+
+
+    <!-- ===================== OPTION B: DOWNLOADABLE .JAVA FILES ===================== -->
+    <!-- <h2>B) Download Java Files</h2>
+
+    <button class="download-btn" onclick="downloadFile(1)">Download Code 1</button><br><br>
+    <button class="download-btn" onclick="downloadFile(2)">Download Code 2</button><br><br>
+    <button class="download-btn" onclick="downloadFile(3)">Download Code 3</button><br><br>
+    <button class="download-btn" onclick="downloadFile(4)">Download Code 4</button><br><br>
+    <button class="download-btn" onclick="downloadFile(5)">Download Code 5</button><br><br>
+    <button class="download-btn" onclick="downloadFile(6)">Download Code 6</button><br><br>
+    <button class="download-btn" onclick="downloadFile(7)">Download Code 7</button><br><br> -->
+
+<!-- 
+    ===================== OPTION C: EDITABLE TEXTAREA BLOCKS ===================== -->
+    <!-- <h2>C) Editable Code Editors</h2>
+
+    <div class="code-box">
+        <h3>Editor 1</h3>
+        <textarea id="code1">/* PLACE CODE 1 HERE */</textarea>
+    </div>
+
+    <div class="code-box">
+        <h3>Editor 2</h3>
+        <textarea id="code2">/* PLACE CODE 2 HERE */</textarea>
+    </div>
+
+    <div class="code-box">
+        <h3>Editor 3</h3>
+        <textarea id="code3">/* PLACE CODE 3 HERE */</textarea>
+    </div>
+
+    <div class="code-box">
+        <h3>Editor 4</h3>
+        <textarea id="code4">/* PLACE CODE 4 HERE */</textarea>
+    </div>
+
+    <div class="code-box">
+        <h3>Editor 5</h3>
+        <textarea id="code5">/* PLACE CODE 5 HERE */</textarea>
+    </div>
+
+    <div class="code-box">
+        <h3>Editor 6</h3>
+        <textarea id="code6">/* PLACE CODE 6 HERE */</textarea>
+    </div>
+
+    <div class="code-box">
+        <h3>Editor 7</h3>
+        <textarea id="code7">/* PLACE CODE 7 HERE */</textarea>
+    </div> -->
+
+    <!-- <script>
+        // const codes = {
+        //     1: `/* PLACE CODE 1 HERE */`,
+        //     2: `/* PLACE CODE 2 HERE */`,
+        //     3: `/* PLACE CODE 3 HERE */`,
+        //     4: `/* PLACE CODE 4 HERE */`,
+        //     5: `/* PLACE CODE 5 HERE */`,
+        //     6: `/* PLACE CODE 6 HERE */`,
+        //     7: `/* PLACE CODE 7 HERE */`
+        // };
+
+        // function downloadFile(num) {
+        //     const blob = new Blob([codes[num]], { type: "text/plain" });
+        //     const link = document.createElement("a");
+        //     link.href = URL.createObjectURL(blob);
+        //     link.download = `Code_${num}.java`;
+        //     link.click();
+        // }
+    </script> -->
+
+</body>
+</html>
